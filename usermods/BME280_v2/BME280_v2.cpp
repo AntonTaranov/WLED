@@ -355,6 +355,19 @@ public:
       }
     }
 
+    // Always degrees Celsius, regardless of the configured display unit.
+    // (getTemperatureC() above follows the unit, which is not what a
+    //  temperature controller comparing against a Celsius limit needs.)
+    inline float getTemperatureCelsius() {
+      if (UseCelsius) return sensorTemperature;
+      return (sensorTemperature - 32.0f) * 5.0f / 9.0f;
+    }
+
+    // True when this usermod can actually provide readings.
+    inline bool isAvailable() {
+      return enabled && sensorType != 0;
+    }
+
   // Publish Sensor Information to Info Page
   void addToJsonInfo(JsonObject &root)
   {
@@ -481,3 +494,14 @@ const char UsermodBME280::_enabled[]                   PROGMEM = "enabled";
 
 static UsermodBME280 bme280_v2;
 REGISTER_USERMOD(bme280_v2);
+
+// Public accessors declared in BME280_v2.h. Thin forwarding wrappers only;
+// no sensor logic lives here.
+bool bme280_available() {
+  return bme280_v2.isAvailable();
+}
+
+float bme280_getTemperatureC() {
+  if (!bme280_v2.isAvailable()) return NAN;
+  return bme280_v2.getTemperatureCelsius();
+}

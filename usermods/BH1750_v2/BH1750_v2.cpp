@@ -92,7 +92,9 @@ void Usermod_BH1750::loop()
           mqttInitialized = true;
         }
       mqtt->publish(mqttLuminanceTopic.c_str(), 0, true, String(lux).c_str());
-      DEBUG_PRINTLN(F("Brightness: ") + String(lux) + F("lx"));
+      // NOTE: F() cannot be concatenated with String via operator+ when WLED_DEBUG is
+      // enabled (const __FlashStringHelper* has no matching overload). Wrap it first.
+      DEBUG_PRINTLN(String(F("Brightness: ")) + String(lux) + F("lx"));
     }
     else
     {
