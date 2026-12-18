@@ -363,6 +363,14 @@ public:
       return (sensorTemperature - 32.0f) * 5.0f / 9.0f;
     }
 
+    // Raw sensor values for other usermods (e.g. the GC9A01 display).
+    // Unlike getHumidity()/getPressure() above these are NOT scaled by the
+    // configured decimal-place settings.
+    inline float getHumidityRaw() { return sensorHumidity; }
+    inline float getPressureRaw() { return sensorPressure; }
+    // A BMP280 (sensorType == 2) has no humidity channel.
+    inline bool  hasHumidity()   { return sensorType == 1; }
+
     // True when this usermod can actually provide readings.
     inline bool isAvailable() {
       return enabled && sensorType != 0;
@@ -504,4 +512,14 @@ bool bme280_available() {
 float bme280_getTemperatureC() {
   if (!bme280_v2.isAvailable()) return NAN;
   return bme280_v2.getTemperatureCelsius();
+}
+
+float bme280_getHumidity() {
+  if (!bme280_v2.isAvailable() || !bme280_v2.hasHumidity()) return NAN;
+  return bme280_v2.getHumidityRaw();
+}
+
+float bme280_getPressure() {
+  if (!bme280_v2.isAvailable()) return NAN;
+  return bme280_v2.getPressureRaw();
 }

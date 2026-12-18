@@ -20,3 +20,12 @@ bool bme280_available();
 // Temperature in degrees Celsius, independent of the "UseCelsius" setting.
 // Returns NAN when the sensor is not available.
 float bme280_getTemperatureC();
+
+// Relative humidity in % RH (raw sensor value, not scaled by the configured
+// number of decimals). Returns NAN when the sensor is not available or when a
+// BMP280 is fitted (that chip has no humidity channel).
+float bme280_getHumidity();
+
+// Barometric pressure in hPa (raw sensor value, not scaled by the configured
+// number of decimals). Returns NAN when the sensor is not available.
+float bme280_getPressure();
